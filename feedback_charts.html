@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>體驗者評分回饋 | Learn8</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0f12;
+            --panel-bg: rgba(13, 15, 18, 0.62);
+            --panel-soft: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #f0f4f8;
+            --text-soft: #cbd5e1;
+            --blue: #60a5fa;
+            --indigo: #818cf8;
+            --pink: #f472b6;
+            --teal: #2dd4bf;
+            --amber: #fbbf24;
+            --glass-blur: blur(12px);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--text-main);
+            background: var(--bg-color);
+            overflow-x: hidden;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #1a1c23 0%, #0d0f12 100%);
+        }
+
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.3;
+            animation: float 18s infinite ease-in-out alternate;
+        }
+
+        .glow-1 {
+            width: 38vw;
+            height: 38vw;
+            top: -8vw;
+            left: -10vw;
+            background: #4f46e5;
+        }
+
+        .glow-2 {
+            width: 30vw;
+            height: 30vw;
+            bottom: -8vw;
+            right: -4vw;
+            background: #db2777;
+            animation-delay: -8s;
+        }
+
+        .glow-3 {
+            width: 24vw;
+            height: 24vw;
+            top: 30vh;
+            right: 22vw;
+            background: #0ea5e9;
+            opacity: 0.18;
+            animation-delay: -4s;
+        }
+
+        .page {
+            width: min(1280px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 40px 0 56px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero,
+        .chart-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+        }
+
+        .hero {
+            border-radius: 28px;
+            padding: 30px 24px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(24px);
+            animation: fadeUp 0.75s ease-out 0.1s forwards;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: clamp(2.3rem, 5vw, 3.7rem);
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--blue), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--text-soft);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .chart-grid {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .chart-card {
+            border-radius: 26px;
+            padding: 24px;
+            opacity: 0;
+            transform: translateY(28px);
+            animation: fadeUp 0.8s ease-out forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card:nth-child(1) {
+            animation-delay: 0.25s;
+        }
+
+        .chart-card:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+
+        .chart-card:nth-child(3) {
+            animation-delay: 0.55s;
+        }
+
+        .chart-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 60%);
+            pointer-events: none;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1.2rem;
+            line-height: 1.35;
+        }
+
+        .card-badge {
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #dbeafe;
+            font-size: 0.78rem;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .ring-wrap {
+            display: grid;
+            place-items: center;
+            padding: 10px 0 4px;
+        }
+
+        .ring-chart {
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: conic-gradient(var(--blue) 0 88%, rgba(255, 255, 255, 0.08) 88% 100%);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 40px rgba(96, 165, 250, 0.16);
+        }
+
+        .ring-center {
+            width: 138px;
+            height: 138px;
+            border-radius: 50%;
+            background: rgba(13, 15, 18, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-score {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--blue);
+            line-height: 1;
+        }
+
+        .ring-label {
+            margin-top: 8px;
+            color: var(--text-soft);
+            font-size: 0.92rem;
+        }
+
+        .note {
+            margin-top: 20px;
+            color: var(--text-soft);
+            line-height: 1.65;
+            font-size: 0.94rem;
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .bar-row {
+            display: grid;
+            grid-template-columns: 92px 1fr 46px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bar-label {
+            color: #e2e8f0;
+            font-size: 0.92rem;
+        }
+
+        .bar-track {
+            height: 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: inherit;
+        }
+
+        .bar-fill.blue {
+            background: linear-gradient(90deg, var(--blue), var(--indigo));
+        }
+
+        .bar-fill.pink {
+            background: linear-gradient(90deg, var(--pink), #fb7185);
+        }
+
+        .bar-fill.teal {
+            background: linear-gradient(90deg, var(--teal), #22c55e);
+        }
+
+        .bar-fill.amber {
+            background: linear-gradient(90deg, var(--amber), #f97316);
+        }
+
+        .bar-value {
+            text-align: right;
+            color: var(--text-soft);
+            font-size: 0.9rem;
+        }
+
+        .stack-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .stack-bar {
+            display: flex;
+            height: 34px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .seg {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .seg.promoter {
+            background: linear-gradient(90deg, var(--teal), #16a34a);
+        }
+
+        .seg.passive {
+            background: linear-gradient(90deg, var(--amber), #f59e0b);
+        }
+
+        .seg.detractor {
+            background: linear-gradient(90deg, var(--pink), #ef4444);
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-soft);
+            font-size: 0.9rem;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot.teal {
+            background: var(--teal);
+        }
+
+        .dot.amber {
+            background: var(--amber);
+        }
+
+        .dot.pink {
+            background: var(--pink);
+        }
+
+        .summary-chip {
+            margin-top: 18px;
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(3vw, 4vw) scale(1.08);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                width: min(100% - 28px, 1280px);
+                padding-top: 24px;
+            }
+
+            .hero,
+            .chart-card {
+                padding: 20px;
+                border-radius: 20px;
+            }
+
+            .bar-row {
+                grid-template-columns: 72px 1fr 40px;
+                gap: 8px;
+            }
+
+            .ring-chart {
+                width: 180px;
+                height: 180px;
+            }
+
+            .ring-center {
+                width: 118px;
+                height: 118px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <main class="page">
+        <section class="hero">
+            <h1>體驗者評分回饋</h1>
+            <p>以整體滿意度、功能面向評分與推薦意願，呈現 Learn8 的使用者回饋結果。</p>
+        </section>
+
+        <section class="chart-grid">
+            <article class="chart-card">
+                <div class="card-header">
+                    <h2 class="card-title">整體滿意度</h2>
+                    <span class="card-badge">Overall Score</span>
+                </div>
+                <div class="ring-wrap">
+                    <div class="ring-chart">
+                        <div class="ring-center">
+                            <div class="ring-score">4.4</div>
+                            <div class="ring-label">/ 5.0</div>
+                        </div>
+                    </div>
+                </div>
+                <p class="note">多數體驗者認為系統操作直覺，並對 AI 引導式學習流程給出正面評價。</p>
+            </article>
+
+            <article class="chart-card">
+                <div class="card-header">
+                    <h2 class="card-title">功能面向評分</h2>
+                    <span class="card-badge">Feature Rating</span>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-row">
+                        <div class="bar-label">易用性</div>
+                        <div class="bar-track">
+                            <div class="bar-fill blue" style="width: 90%;"></div>
+                        </div>
+                        <div class="bar-value">4.5</div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label">互動性</div>
+                        <div class="bar-track">
+                            <div class="bar-fill pink" style="width: 92%;"></div>
+                        </div>
+                        <div class="bar-value">4.6</div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label">理解度</div>
+                        <div class="bar-track">
+                            <div class="bar-fill teal" style="width: 88%;"></div>
+                        </div>
+                        <div class="bar-value">4.4</div>
+                    </div>
+                    <div class="bar-row">
+                        <div class="bar-label">實用性</div>
+                        <div class="bar-track">
+                            <div class="bar-fill amber" style="width: 86%;"></div>
+                        </div>
+                        <div class="bar-value">4.3</div>
+                    </div>
+                </div>
+                <div class="summary-chip">平均功能評分：4.45 / 5</div>
+            </article>
+
+            <article class="chart-card">
+                <div class="card-header">
+                    <h2 class="card-title">推薦意願分布</h2>
+                    <span class="card-badge">Recommendation</span>
+                </div>
+                <div class="stack-chart">
+                    <div class="stack-bar">
+                        <div class="seg promoter" style="width: 68%;">68%</div>
+                        <div class="seg passive" style="width: 24%;">24%</div>
+                        <div class="seg detractor" style="width: 8%;">8%</div>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item"><span class="dot teal"></span>願意推薦</div>
+                        <div class="legend-item"><span class="dot amber"></span>中立觀望</div>
+                        <div class="legend-item"><span class="dot pink"></span>不推薦</div>
+                    </div>
+                </div>
+                <p class="note">推薦意願以正向回饋為主，顯示 Learn8 在展示與體驗階段已具備明顯吸引力。</p>
+            </article>
+        </section>
+    </main>
+</body>
+
+</html>

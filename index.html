@@ -1,12 +1,126 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-width=1.0">
-    <title>Cardiovascular System Presentation</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn8 Presentation Deck</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0f12;
+            --panel-bg: rgba(13, 15, 18, 0.62);
+            --panel-soft: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #f0f4f8;
+            --text-soft: #cbd5e1;
+            --blue: #60a5fa;
+            --pink: #f472b6;
+            --glass-blur: blur(12px);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--text-main);
+            background: var(--bg-color);
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #1a1c23 0%, #0d0f12 100%);
+        }
+
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.3;
+            animation: float 18s infinite ease-in-out alternate;
+        }
+
+        .glow-1 {
+            width: 38vw;
+            height: 38vw;
+            top: -8vw;
+            left: -10vw;
+            background: #4f46e5;
+        }
+
+        .glow-2 {
+            width: 30vw;
+            height: 30vw;
+            bottom: -8vw;
+            right: -4vw;
+            background: #db2777;
+            animation-delay: -8s;
+        }
+
+        .shell {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .viewer {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 28px;
+            overflow: hidden;
+            background: rgba(5, 7, 10, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #0d0f12;
+        }
+
+        .transition {
+            position: absolute;
+            inset: 0;
+            background: rgba(4, 6, 10, 0.1);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 260ms ease;
+            z-index: 3;
+        }
+
+        .transition.active {
+            opacity: 1;
+            background: rgba(4, 6, 10, 0.5);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(3vw, 4vw) scale(1.08);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .shell {
+                padding: 12px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -15,19 +129,67 @@
         <div class="glow glow-2"></div>
     </div>
 
-    <main class="gallery-container">
-        <div class="column col-down" id="col-1">
-            <div class="track" id="track-1"></div>
+    <div class="shell">
+        <div class="viewer">
+            <iframe id="slide-frame" title="Learn8 presentation slide" src="gallery.html"></iframe>
+            <div class="transition" id="transition"></div>
         </div>
-        <div class="column col-up" id="col-2">
-            <div class="track" id="track-2"></div>
-        </div>
-        <div class="column col-down" id="col-3">
-            <div class="track" id="track-3"></div>
-        </div>
-    </main>
+    </div>
 
-    <script src="script.js"></script>
+    <script>
+        const slides = [
+            { title: '首頁展示', subtitle: 'PDF 切圖動態展示', src: 'gallery.html' },
+            { title: '系統技術架構', subtitle: 'Tech Stack Overview', src: 'tech_stack.html' },
+            { title: '系統架構圖', subtitle: 'Learn8 System Architecture', src: 'architecture.html' },
+            { title: '產業應用性', subtitle: 'Industry Applicability', src: 'industry_applicability.html' },
+            { title: '體驗者評分回饋', subtitle: 'Feedback Charts', src: 'feedback_charts.html' }
+        ];
+
+        const frame = document.getElementById('slide-frame');
+        const transition = document.getElementById('transition');
+
+        let currentIndex = 0;
+        let isTransitioning = false;
+
+        function goToSlide(nextIndex) {
+            if (isTransitioning || nextIndex < 0 || nextIndex >= slides.length || nextIndex === currentIndex) {
+                return;
+            }
+
+            isTransitioning = true;
+            transition.classList.add('active');
+
+            window.setTimeout(() => {
+                frame.src = slides[nextIndex].src;
+                currentIndex = nextIndex;
+            }, 260);
+
+            window.setTimeout(() => {
+                transition.classList.remove('active');
+                isTransitioning = false;
+            }, 760);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') {
+                return;
+            }
+
+            event.preventDefault();
+
+            if (event.shiftKey) {
+                goToSlide(currentIndex - 1);
+                return;
+            }
+
+            if (currentIndex === slides.length - 1) {
+                goToSlide(0);
+                return;
+            }
+
+            goToSlide(currentIndex + 1);
+        });
+    </script>
 </body>
 
 </html>

@@ -40,14 +40,4 @@ document.addEventListener("DOMContentLoaded", () => {
     const content3 = createCards(col3Images);
     track3.innerHTML = content3 + content3;
 
-    // Optional user interaction: pause animations on hover to allow reading
-    const tracks = document.querySelectorAll('.track');
-
-    document.querySelector('.gallery-container').addEventListener('mouseenter', () => {
-        tracks.forEach(track => track.style.animationPlayState = 'paused');
-    });
-
-    document.querySelector('.gallery-container').addEventListener('mouseleave', () => {
-        tracks.forEach(track => track.style.animationPlayState = 'running');
-    });
 });
