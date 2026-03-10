@@ -1,0 +1,191 @@
+:root {
+    --bg-color: #0d0f12;
+    --text-color: #f0f4f8;
+    --accent-color: #3b82f6;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --glass-blur: blur(12px);
+    --animation-duration: 35s;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    overflow: hidden; /* Hide scrollbars */
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Background glows */
+.background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #1a1c23 0%, #0d0f12 100%);
+}
+
+.glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: float 20s infinite ease-in-out alternate;
+}
+
+.glow-1 {
+    width: 40vw;
+    height: 40vw;
+    background: #4f46e5; /* Indigo */
+    top: -10vw;
+    left: -10vw;
+}
+
+.glow-2 {
+    width: 35vw;
+    height: 35vw;
+    background: #db2777; /* Pink/Red for cardiovascular theme */
+    bottom: -5vw;
+    right: -5vw;
+    animation-delay: -10s;
+}
+
+@keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(5vw, 5vw) scale(1.1); }
+}
+
+/* Header */
+.glass-header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 2rem 1rem;
+    background: rgba(13, 15, 18, 0.6);
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--card-border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.glass-header h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f87171, #f43f5e); /* Reddish tones */
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+}
+
+.glass-header p {
+    font-size: 1.1rem;
+    color: #cbd5e1;
+    font-weight: 300;
+}
+
+/* Gallery layout */
+.gallery-container {
+    display: flex;
+    flex: 1;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    overflow: hidden;
+    height: calc(100vh - 120px);
+    perspective: 1000px;
+    mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+}
+
+.column {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+/* Track holds the images and is animated */
+.track {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    position: absolute;
+    width: 100%;
+}
+
+/* Individual image card */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 0.5rem;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 10px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    will-change: transform;
+    cursor: pointer;
+}
+
+.card:hover {
+    transform: scale(1.03) translateY(-4px);
+    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(244, 63, 94, 0.5); /* Reddish hover accent */
+    z-index: 10;
+}
+
+.card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+    object-fit: contain;
+    background: #ffffff; /* Contrast white background for pdf pages */
+}
+
+/* Animations - Infinite scroll logic */
+/* Up moves from 0 to -50% */
+.col-up .track {
+    animation: scroll-up var(--animation-duration) linear infinite;
+}
+
+/* Down moves from -50% to 0 */
+.col-down .track {
+    animation: scroll-down var(--animation-duration) linear infinite;
+}
+
+@keyframes scroll-up {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); } 
+}
+
+@keyframes scroll-down {
+    0% { transform: translateY(-50%); }
+    100% { transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    .glass-header h1 {
+        font-size: 1.8rem;
+    }
+    .gallery-container {
+        gap: 0.5rem;
+        padding: 0.5rem;
+    }
+    .card {
+        padding: 0.25rem;
+        border-radius: 8px;
+        gap: 0.5rem;
+    }
+    .track {
+        gap: 0.5rem;
+    }
+}

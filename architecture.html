@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <title>Learn8 System Architecture</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0f12;
+            --text-color: #f0f4f8;
+            --glass-blur: blur(12px);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Background glows from previous presentation */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #1a1c23 0%, #0d0f12 100%);
+        }
+
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+
+        .glow-1 {
+            width: 40vw;
+            height: 40vw;
+            background: #4f46e5;
+            top: -10vw;
+            left: -10vw;
+        }
+
+        .glow-2 {
+            width: 35vw;
+            height: 35vw;
+            background: #db2777;
+            bottom: -5vw;
+            right: -5vw;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(5vw, 5vw) scale(1.1);
+            }
+        }
+
+        .header {
+            text-align: center;
+            padding: 2rem 1rem 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .diagram-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 1rem 2rem 3rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .glass-panel {
+            background: rgba(13, 15, 18, 0.6);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 1200px;
+            /* limits how wide the diagram gets */
+            overflow-x: auto;
+        }
+
+        /* Customize Mermaid rendering container */
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            min-width: 800px;
+            /* ensure diagram doesn't squeeze too tight */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <header class="header">
+        <h1>Learn8 System Architecture</h1>
+    </header>
+
+    <main class="diagram-container">
+        <div class="glass-panel">
+            <div class="mermaid">
+                graph TD
+                %% ================= 樣式定義 =================
+                classDef frontend fill:#1e3a8a,stroke:#3b82f6,stroke-width:2px,color:#fff;
+                classDef state fill:#2563eb,stroke:#60a5fa,stroke-width:1px,color:#fff;
+                classDef backend_api fill:#065f46,stroke:#10b981,stroke-width:2px,color:#fff;
+                classDef backend_auth fill:#047857,stroke:#34d399,stroke-width:1px,color:#fff;
+                classDef ai_core fill:#9a3412,stroke:#f59e0b,stroke-width:2px,color:#fff;
+                classDef ai_agent fill:#b45309,stroke:#fbbf24,stroke-width:1px,color:#fff;
+                classDef db fill:#3730a3,stroke:#6366f1,stroke-width:2px,color:#fff;
+                classDef db_table fill:#4f46e5,stroke:#818cf8,stroke-width:1px,color:#fff;
+                classDef ext fill:#991b1b,stroke:#ef4444,stroke-width:2px,color:#fff;
+
+                %% ================= UI 與前端層 =================
+                subgraph "Frontend Layer (Next.js 16 + React 19)"
+                subgraph "Routing / UI Components"
+                UI_Auth["認證頁面<br>(/login, /register)"]:::frontend
+                UI_Dash["儀表板與專案管理<br>(/page.tsx)"]:::frontend
+                UI_Map["學習地圖渲染<br>(React Flow + Dagre)"]:::frontend
+                end
+
+                subgraph "State Management (Zustand)"
+                Store_Auth["Auth Store<br>(JWT 管理)"]:::state
+                Store_Course["Course Store<br>(節點與進度)"]:::state
+                end
+                UI_Auth <--> Store_Auth
+                    UI_Dash <--> Store_Course
+                        UI_Map <--> Store_Course
+                            end
+
+                            %% ================= API 與後端中介層 =================
+                            subgraph "Backend Application (FastAPI + Uvicorn)"
+
+                            subgraph "Security & Routing"
+                            Auth["JWT 認證中介層<br>(python-jose + bcrypt)"]:::backend_auth
+                            API_Auth["/api/v1/auth<br>(登入/註冊/權限)"]:::backend_api
+                            API_Proj["/api/v1/projects<br>(專案、草稿、檔案上傳)"]:::backend_api
+                            API_Course["/api/v1/courses<br>(大綱、節點狀態)"]:::backend_api
+                            end
+
+                            Auth --> API_Proj
+                            Auth --> API_Course
+
+                            subgraph "Core Services"
+                            File_Service["File Service<br>(處理 PDF/Docx 解析)"]:::backend_api
+                            Logger["Activity Logger<br>(記錄 Tokens, Latency)"]:::backend_api
+                            end
+
+                            end
+
+                            %% ================= AI 與 RAG 引擎層 =================
+                            subgraph "AI & RAG Engine Layer"
+                            RAG["RAG Engine<br>(Document Chunking & Embeddings)"]:::ai_core
+
+                            subgraph "Specialized Agents"
+                            Agent_Question["Questionnaire Agent<br>(產出 Pydantic JSON 問卷+解析)"]:::ai_agent
+                            Agent_Syllabus["Syllabus Agent<br>(1.藍圖建立 -> 2.非同步並發子單元擴充)"]:::ai_agent
+                            Agent_Graph["LangGraph Workflow<br>(學習路徑自我修正/補救教學)"]:::ai_agent
+                            end
+
+                            LLM_Factory["LLM Factory<br>(策略與介面綁定)"]:::ai_core
+
+                            LLM_Factory -->|"BaseLLMProvider (google)"| Adapter_Google["Google
+                            Adapter<br>(Gemini-2.5-Flash)"]:::ai_core
+                            LLM_Factory -->|"BaseLLMProvider (lmstudio)"| Adapter_Local["LMStudio Adapter<br>(Local LLM
+                            Fallback)"]:::ai_core
+                            end
+
+                            %% ================= 外部模型 =================
+                            Gemini["Google Cloud Gemini API"]:::ext
+                            LocalModel["本地大模型<br>(LMStudio Endpoint)"]:::ext
+                            Adapter_Google <--> Gemini
+                                Adapter_Local <--> LocalModel
+
+                                    %% ================= 持久化儲存層 =================
+                                    subgraph "Data Persistence Layer"
+                                    subgraph "SQL Server (SQLite/PostgreSQL)"
+                                    DB_User[("Users Table<br>Credits & Profile")]:::db_table
+                                    DB_Project[("Projects Table<br>Drafts")]:::db_table
+                                    DB_Course[("Courses & Nodes Table<br>Syllabus JSON & Progress")]:::db_table
+                                    end
+
+                                    VectorDB[("ChromaDB<br>(文件向量庫)")]:::db
+                                    File_Dir[("Local /uploads<br>(實體檔案)")]:::db
+                                    end
+
+                                    %% ================= 資料流與互動邏輯 =================
+                                    %% Frontend to API
+                                    UI_Auth -->|"HTTP POST"| API_Auth
+                                    UI_Dash -->|"REST API"| API_Proj
+                                    UI_Map -->|"REST API"| API_Course
+
+                                    %% API to DB
+                                    API_Auth <--> DB_User
+                                        API_Proj <--> DB_Project
+                                            API_Course <--> DB_Course
+
+                                                %% File Upload Flow
+                                                API_Proj -->|"傳遞檔案"| File_Service
+                                                File_Service -->|"儲存檔案"| File_Dir
+                                                File_Service -->|"文字提取 (PyMuPDF)"| RAG
+                                                RAG <-->|"存取 Embeddings"| VectorDB
+
+                                                    %% Generation Flows
+                                                    API_Proj -->|"發起問卷生成"| Agent_Question
+                                                    Agent_Question -->|"1. 檢索 RAG 上下文<br>k=2"| RAG
+                                                    Agent_Question -->|"2. 組織 Prompt"| LLM_Factory
+
+                                                    API_Course -->|"請求課程生成"| Agent_Syllabus
+                                                    Agent_Syllabus -->|"1. 藍圖檢索"| RAG
+                                                    Agent_Syllabus -->|"2. 高並發呼叫<br>(Semaphore)"| LLM_Factory
+                                                    Agent_Syllabus -->|"3. 寫入大綱樹"| DB_Course
+
+                                                    %% Advanced AI Flow
+                                                    Agent_Graph -->|"審核與補救"| LLM_Factory
+
+                                                    %% Activities
+                                                    LLM_Factory -.->|"Log Inputs/Outputs"| Logger
+            </div>
+        </div>
+    </main>
+
+    <!-- Import Mermaid JS from CDN -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark', // Use dark theme to match our presentation UI
+            securityLevel: 'loose',
+            fontFamily: 'Inter, sans-serif'
+        });
+    </script>
+</body>
+
+</html>

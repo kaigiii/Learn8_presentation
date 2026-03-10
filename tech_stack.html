@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技術架構展示 | Tech Stack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0f12;
+            --text-color: #f0f4f8;
+            --accent-color: #3b82f6;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --glass-blur: blur(12px);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Ambient Glow Background */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #1a1c23 0%, #0d0f12 100%);
+        }
+
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+
+        .glow-1 {
+            width: 40vw;
+            height: 40vw;
+            background: #4f46e5;
+            top: -10vw;
+            left: -10vw;
+        }
+
+        .glow-2 {
+            width: 35vw;
+            height: 35vw;
+            background: #db2777;
+            bottom: -5vw;
+            right: -5vw;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(5vw, 5vw) scale(1.1);
+            }
+        }
+
+        .container {
+            width: 98%;
+            max-width: 1800px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header matching previous design */
+        .glass-header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: rgba(13, 15, 18, 0.6);
+            backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInDown 1s ease-out forwards;
+        }
+
+        .glass-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .glass-header p {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            font-weight: 300;
+            margin: 0;
+        }
+
+        .architecture-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            position: relative;
+        }
+
+        /* Connecting lines between layers */
+        .architecture-layers::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            background: linear-gradient(to bottom,
+                    rgba(79, 70, 229, 0),
+                    rgba(79, 70, 229, 0.5),
+                    rgba(219, 39, 119, 0.5),
+                    rgba(219, 39, 119, 0));
+            z-index: 0;
+            opacity: 0;
+            animation: fadeIn 2s ease-out 1s forwards;
+        }
+
+        /* Glassmorphism Layers */
+        .layer {
+            position: relative;
+            z-index: 1;
+            background: rgba(13, 15, 18, 0.6);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        /* Staggered animation for layers */
+        .layer-1 {
+            animation: fadeUpIn 0.8s ease-out 0.5s forwards;
+        }
+
+        .layer-2 {
+            animation: fadeUpIn 0.8s ease-out 1.2s forwards;
+        }
+
+        .layer-3 {
+            animation: fadeUpIn 0.8s ease-out 1.9s forwards;
+        }
+
+        .layer-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .layer-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin: 0;
+            text-align: center;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .layer-badge {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid var(--card-border);
+        }
+
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .tech-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            width: 140px;
+            height: 150px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1rem 0.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+            opacity: 0;
+            transform: scale(0.8);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .tech-item:hover {
+            transform: translateY(-8px) scale(1.03);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(244, 63, 94, 0.5);
+            /* Pinkish hover accent from previous */
+            z-index: 10;
+        }
+
+        .tech-image-container {
+            height: 80px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: auto;
+            /* Push text to bottom */
+        }
+
+        .tech-item img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+            transition: all 0.3s ease;
+        }
+
+        /* Enhance visibility for dark logos on dark bg */
+        .tech-item img[src*="sqlalchemy"],
+        .tech-item img[src*="fastapi"],
+        .tech-item img[src*="0_RTW5by"] {
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3)) brightness(1.2) contrast(1.1);
+        }
+
+        .tech-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-top: 10px;
+            text-align: center;
+            letter-spacing: 0.02em;
+        }
+
+        /* Animation delays for tech items inside first layer */
+        .layer-1 .tech-item:nth-child(1) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.0s forwards;
+        }
+
+        .layer-1 .tech-item:nth-child(2) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.2s forwards;
+        }
+
+        .layer-1 .tech-item:nth-child(3) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.4s forwards;
+        }
+
+        .layer-1 .tech-item:nth-child(4) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.5s forwards;
+        }
+
+        .layer-2 .tech-item:nth-child(1) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.7s forwards;
+        }
+
+        .layer-2 .tech-item:nth-child(2) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.8s forwards;
+        }
+
+        .layer-2 .tech-item:nth-child(3) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.9s forwards;
+        }
+
+        .layer-2 .tech-item:nth-child(4) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.0s forwards;
+        }
+
+        .layer-2 .tech-item:nth-child(5) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.1s forwards;
+        }
+
+        .layer-2 .tech-item:nth-child(6) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.2s forwards;
+        }
+
+        .layer-2 .tech-item:nth-child(7) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.3s forwards;
+        }
+
+        .layer-3 .tech-item:nth-child(1) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.6s forwards;
+        }
+
+        .layer-3 .tech-item:nth-child(2) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.7s forwards;
+        }
+
+        .layer-3 .tech-item:nth-child(3) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.8s forwards;
+        }
+
+        /* Animation delays for tech items inside fourth layer (DevOps) */
+        .layer-4 {
+            animation: fadeUpIn 0.8s ease-out 2.4s forwards;
+        }
+
+        .layer-4 .tech-item:nth-child(1) {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 3.1s forwards;
+        }
+
+        /* Data flow particles */
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            z-index: 2;
+        }
+
+        .p1 {
+            background: #4f46e5;
+            box-shadow: 0 0 12px 3px rgba(79, 70, 229, 0.8);
+            animation: flowDown 3s linear 3s infinite;
+        }
+
+        .p2 {
+            background: #4f46e5;
+            box-shadow: 0 0 12px 3px rgba(79, 70, 229, 0.8);
+            animation: flowDown 3s linear 4s infinite;
+        }
+
+        .p3 {
+            background: #db2777;
+            box-shadow: 0 0 12px 3px rgba(219, 39, 119, 0.8);
+            animation: flowUp 3s linear 4.5s infinite;
+        }
+
+        /* Keyframes */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes flowDown {
+            0% {
+                top: 20%;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 80%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes flowUp {
+            0% {
+                top: 80%;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 20%;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background glows -->
+    <div class="background">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <div class="container">
+        <header class="glass-header">
+            <h1>系統技術架構</h1>
+            <p>System Architecture & Tech Stack</p>
+        </header>
+
+        <div class="architecture-layers">
+            <!-- Data particles for animation -->
+            <div class="particle p1"></div>
+            <div class="particle p2"></div>
+            <div class="particle p3"></div>
+
+            <!-- Frontend Layer -->
+            <div class="layer layer-1">
+                <div class="layer-header">
+                    <span class="layer-badge">Client</span>
+                    <h2 class="layer-title">前端介面 (Frontend)</h2>
+                </div>
+                <div class="tech-grid">
+                    <div class="tech-item" title="React">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/React-icon.svg.png" alt="React">
+                        </div>
+                        <span class="tech-name">React</span>
+                    </div>
+                    <div class="tech-item" title="React / Next.js">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/dango-inner-2.webp" alt="Next.js">
+                        </div>
+                        <span class="tech-name">Next.js</span>
+                    </div>
+                    <div class="tech-item" title="Tailwind CSS">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/tailwind_nobg_white.png" alt="Tailwind CSS">
+                        </div>
+                        <span class="tech-name">Tailwind CSS</span>
+                    </div>
+                    <div class="tech-item" title="Zustand">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/fca49300-e7f1-11ea-9f51-cfd949b31560.png" alt="Zustand">
+                        </div>
+                        <span class="tech-name">Zustand</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backend Layer -->
+            <div class="layer layer-2">
+                <div class="layer-header">
+                    <span class="layer-badge">Server</span>
+                    <h2 class="layer-title">後端與 AI 核心 (Backend & AI)</h2>
+                </div>
+                <div class="tech-grid">
+                    <div class="tech-item" title="Python">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/Python-logo-notext.svg.png" alt="Python">
+                        </div>
+                        <span class="tech-name">Python</span>
+                    </div>
+                    <div class="tech-item" title="Uvicorn">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/uvicorn.png" alt="Uvicorn">
+                        </div>
+                        <span class="tech-name">Uvicorn</span>
+                    </div>
+                    <div class="tech-item" title="FastAPI">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/156354296.png" alt="FastAPI">
+                        </div>
+                        <span class="tech-name">FastAPI</span>
+                    </div>
+                    <div class="tech-item" title="LangChain">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/langchain-color.png" alt="LangChain">
+                        </div>
+                        <span class="tech-name">LangChain</span>
+                    </div>
+                    <div class="tech-item" title="LangGraph">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/langgraph-color.png" alt="LangGraph">
+                        </div>
+                        <span class="tech-name">LangGraph</span>
+                    </div>
+                    <div class="tech-item" title="Pydantic">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/pydantic.png" alt="Pydantic">
+                        </div>
+                        <span class="tech-name">Pydantic</span>
+                    </div>
+                    <div class="tech-item" title="YAML">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/9791150.png" alt="YAML">
+                        </div>
+                        <span class="tech-name">YAML configs</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Layer -->
+            <div class="layer layer-3">
+                <div class="layer-header">
+                    <span class="layer-badge">Data</span>
+                    <h2 class="layer-title">資料庫 (Database)</h2>
+                </div>
+                <div class="tech-grid">
+                    <div class="tech-item" title="SQLAlchemy">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/sqlalchemy2.png" alt="SQLAlchemy">
+                        </div>
+                        <span class="tech-name">SQLAlchemy</span>
+                    </div>
+                    <div class="tech-item" title="PostgreSQL">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/Postgresql_elephant.svg" alt="PostgreSQL">
+                        </div>
+                        <span class="tech-name">PostgreSQL</span>
+                    </div>
+                    <div class="tech-item" title="ChromaDB">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/0_RTW5byy6eH_eSWTP.png" alt="ChromaDB">
+                        </div>
+                        <span class="tech-name">ChromaDB</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Infrastructure Layer -->
+            <div class="layer layer-4">
+                <div class="layer-header">
+                    <span class="layer-badge">Infrastructure</span>
+                    <h2 class="layer-title">基礎設施 (Infra)</h2>
+                </div>
+                <div class="tech-grid">
+                    <div class="tech-item" title="Docker">
+                        <div class="tech-image-container">
+                            <img src="assets/tech_icons/Docker_nobg_white.png" alt="Docker">
+                        </div>
+                        <span class="tech-name">Docker</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script to add interactive hover sounds/effects if needed -->
+    <script>
+        // 3D tilt effect for tech items
+        document.querySelectorAll('.tech-item').forEach(item => {
+            item.addEventListener('mousemove', (e) => {
+                const rect = item.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const tiltX = (y - centerY) / 8;
+                const tiltY = (centerX - x) / 8;
+
+                item.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.05) translateY(-5px)`;
+            });
+
+            item.addEventListener('mouseleave', () => {
+                item.style.transform = '';
+            });
+        });
+    </script>
+</body>
+
+</html>
