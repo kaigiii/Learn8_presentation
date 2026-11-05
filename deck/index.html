@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
+    <script>
+      // Opened directly (phone / tablet / browser tab): use the device's real width from the first paint.
+      if (window.parent === window && !navigator.webdriver) {
+        document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+      }
+    </script>
     <title>Learn8 競賽簡報</title>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
     <style>
@@ -4003,16 +4009,31 @@
           });
           var idx = 0;
           var root = $("#root");
-          document.documentElement.style.cssText = "width:100vw;height:100vh;background:#000";
-          document.body.style.cssText = "width:100vw;height:100vh;background:#000;overflow:hidden;cursor:none";
+          document.documentElement.style.cssText = "width:100%;height:100%;background:#000;overflow:hidden";
+          document.body.style.cssText = "position:fixed;inset:0;width:auto;height:auto;margin:0;background:#000;overflow:hidden;cursor:none;touch-action:none";
           root.style.cssText = "position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0";
+          // size of what is actually visible (iPad Safari: 100vh includes the toolbar, innerWidth can lag a frame)
           var fit = function () {
-            var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-            root.style.transform =
-              "translate(" + (window.innerWidth - 1920 * k) / 2 + "px," + (window.innerHeight - 1080 * k) / 2 + "px) scale(" + k + ")";
+            var vv = window.visualViewport;
+            var W = (vv && vv.width) || document.documentElement.clientWidth || window.innerWidth;
+            var H = (vv && vv.height) || window.innerHeight || document.documentElement.clientHeight;
+            if (!W || !H) return;
+            var k = Math.min(W / 1920, H / 1080);
+            root.style.transform = "translate(" + (W - 1920 * k) / 2 + "px," + (H - 1080 * k) / 2 + "px) scale(" + k + ")";
           };
-          fit();
-          window.addEventListener("resize", fit);
+          var refit = function () {
+            fit();
+            setTimeout(fit, 30);
+            setTimeout(fit, 250);
+            setTimeout(fit, 800);
+          };
+          refit();
+          window.addEventListener("resize", refit);
+          window.addEventListener("orientationchange", refit);
+          window.addEventListener("load", refit);
+          window.addEventListener("pageshow", refit);
+          if (window.visualViewport) window.visualViewport.addEventListener("resize", refit);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
           var goHold = function (n) {
             idx = Math.max(0, Math.min(holds.length - 1, n));
             tl.seek(holds[idx], false);
@@ -4031,10 +4052,6 @@
           });
           // touch & mouse: tap right side = next, tap left third = back, swipe left/right.
           // (iOS Safari never sends "click" to window for taps on plain content, so use pointer events.)
-          var vp = document.querySelector('meta[name="viewport"]');
-          if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
-          document.body.style.touchAction = "none";
-          fit();
           var downX = null, downY = null;
           window.addEventListener("pointerdown", function (e) {
             downX = e.clientX;
