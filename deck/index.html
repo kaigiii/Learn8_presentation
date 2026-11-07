@@ -4068,7 +4068,20 @@
           window.addEventListener("pageshow", refit);
           if (window.visualViewport) window.visualViewport.addEventListener("resize", refit);
           if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
-          var goHold = function (n) {
+          // Q&A: on an answer, both back and forward return to the table of contents; on the TOC, forward does nothing
+          var sceneOfHold = function (i) {
+            var t = holds[i], id = null;
+            slides.forEach(function (s) {
+              if (s.frags.indexOf(t) >= 0) id = s.id;
+            });
+            return id;
+          };
+          var tocHold = FR.qa ? holds.indexOf(FR.qa[FR.qa.length - 1]) : -1;
+          var goHold = function (n, direct) {
+            var here = sceneOfHold(idx);
+            if (direct) here = null;
+            if (tocHold >= 0 && n !== 0 && /^qa\d+$/.test(here || "")) n = tocHold;
+            else if (here === "qa" && n > idx) return;
             idx = Math.max(0, Math.min(holds.length - 1, n));
             tl.seek(holds[idx], false);
             update(holds[idx]);
@@ -4172,7 +4185,7 @@
             if (pill) pill.click();
           } else if (standalone) {
             var target = FR["qa" + (k + 1)];
-            if (target) goHold(holds.indexOf(target[0]));
+            if (target) goHold(holds.indexOf(target[0]), true);
           }
         }
         $$("#scene-qa .toc-item").forEach(function (el, k) {
